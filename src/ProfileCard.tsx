@@ -16,6 +16,11 @@ export function ProfileCard({
   onPhotoLoaded?: (photo?: HTMLImageElement) => void;
   children?: ReactNode;
 }) {
+  const scoreHint = typeof p.storyScore !== "number"
+    ? undefined
+    : typeof p.interestScore === "number"
+      ? `Общие темы: ${Math.round(p.interestScore * 100)}%. Рассказы: ${Math.round(p.storyScore * 100)}%. Итог равен среднему до округления.`
+      : "У кого-то из вас нет выбранных тем. Учитываем только рассказы.";
   const common = p.commonInterests ?? [];
   const name = value(p, "display_name") || "Имя скрыто";
   return (
@@ -33,7 +38,7 @@ export function ProfileCard({
           )}
         </div>
         {!own && typeof p.compatibilityScore === "number" && (
-          <span className="mobile-score">
+          <span className="mobile-score" title={scoreHint}>
             <Sparkles size={14} />
             {Math.round(Math.min(1, Math.max(0, p.compatibilityScore)) * 100)}%
             <small>совпадения</small>
@@ -46,7 +51,7 @@ export function ProfileCard({
       </div>
       <div className="swipe-story">
         {!own && typeof p.compatibilityScore === "number" && (
-          <span className="story-label">
+          <span className="story-label" title={scoreHint}>
             <Sparkles size={16} />
             {typeof p.compatibilityScore === "number"
               ? `${Math.round(Math.min(1, Math.max(0, p.compatibilityScore)) * 100)}% совпадения`

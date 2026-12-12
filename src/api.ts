@@ -16,7 +16,9 @@ export type Profile = {
   contextCount?: number;
   contextCharacterCount?: number;
   remainingCount?: number;
-  matchingBasis?: "semantic";
+  matchingBasis?: "semantic" | "hybrid";
+  storyScore?: number;
+  interestScore?: number | null;
 };
 export type User = {
   id: number;

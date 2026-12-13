@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
-import { installDialogMock } from "./testDialog";
+import { installDialogMock } from "./shared/testDialog";
 installDialogMock();
 const profile = {
   userId: 1,
@@ -60,6 +60,7 @@ beforeEach(() => {
       if (path === "/interests") data = { items: ["Музыка", "Кофе", "Кино"] };
       if (path === "/profiles/me") data = profile;
       if (path === "/profiles/2") data = match.user;
+      if (path === "/quizzes/me") data = [];
       if (path === "/contexts/me") data = { items: [], modelAvailable: true };
       if (path === "/users/2/like") liked = true;
       if (path === "/recommendations/next") {
@@ -114,15 +115,29 @@ describe("Nexus user flows", () => {
     async (label) => {
       const ui = userEvent.setup();
       render(<App />);
-      await ui.click((await screen.findAllByRole("button", { name: label }))[0]);
-      expect(screen.getByRole("dialog", { name: "С возвращением" })).toBeTruthy();
+      await ui.click(
+        (await screen.findAllByRole("button", { name: label }))[0],
+      );
+      expect(
+        screen.getByRole("dialog", { name: "С возвращением" }),
+      ).toBeTruthy();
       expect(screen.getByLabelText("Email или логин")).toBeTruthy();
       expect(screen.queryByLabelText("Повтори пароль")).toBeNull();
-      await ui.click(screen.getByRole("button", { name: "Первый раз здесь? Зарегистрироваться" }));
-      expect(screen.getByRole("dialog", { name: "Начнём знакомство" })).toBeTruthy();
+      await ui.click(
+        screen.getByRole("button", {
+          name: "Первый раз здесь? Зарегистрироваться",
+        }),
+      );
+      expect(
+        screen.getByRole("dialog", { name: "Начнём знакомство" }),
+      ).toBeTruthy();
       expect(screen.getByLabelText("Повтори пароль")).toBeTruthy();
-      await ui.click(screen.getByRole("button", { name: "Уже есть аккаунт? Войти" }));
-      expect(screen.getByRole("dialog", { name: "С возвращением" })).toBeTruthy();
+      await ui.click(
+        screen.getByRole("button", { name: "Уже есть аккаунт? Войти" }),
+      );
+      expect(
+        screen.getByRole("dialog", { name: "С возвращением" }),
+      ).toBeTruthy();
       expect(requests.some((r) => r.path.startsWith("/auth/"))).toBe(false);
     },
   );
@@ -203,7 +218,7 @@ describe("Nexus user flows", () => {
     const first = render(<App />);
     await ui.click(await screen.findByRole("button", { name: "Для подбора" }));
     await screen.findByRole("heading", { name: "Для подбора" });
-    expect(window.location.hash).toBe("#profile/story");
+    expect(window.location.hash).toBe("#profile/tests");
     expect(screen.queryByRole("tab")).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Посмотреть анкету" }),
@@ -279,7 +294,7 @@ describe("Nexus user flows", () => {
       screen.getByRole("tab", { name: "Фото" }).getAttribute("aria-selected"),
     ).toBe("true");
     await ui.click(screen.getByRole("button", { name: "Для подбора" }));
-    expect(window.location.hash).toBe("#profile/story");
+    expect(window.location.hash).toBe("#profile/tests");
     first.unmount();
     render(<App />);
     await screen.findByRole("region", { name: "Твои интересы" });
@@ -317,10 +332,12 @@ describe("Nexus user flows", () => {
     expect(screen.queryByRole("button", { name: "Кино" })).toBeNull();
     await ui.click(screen.getByRole("button", { name: "Для подбора" }));
     await ui.click(await screen.findByRole("button", { name: "Кино" }));
-    await ui.click(
-      screen.getByRole("button", { name: "Дальше — три вопроса" }),
+    await ui.click(screen.getByRole("button", { name: "Сохранить интересы" }));
+    await waitFor(() =>
+      expect(
+        requests.some((r) => r.path === "/profiles/me" && r.method === "PUT"),
+      ).toBe(true),
     );
-    await screen.findByLabelText("Твой ответ");
     const topicSave = requests.find(
       (r) => r.path === "/profiles/me" && r.method === "PUT",
     )!.body as typeof profile;

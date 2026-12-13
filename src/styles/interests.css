@@ -1,0 +1,102 @@
+html.landing-scroll-mode {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+.public-home .landing-screen > section {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+select {
+  font: inherit;
+  width: 100%;
+  color: #e5e8f6;
+  background: #101728;
+  border: 1px solid #46536e;
+  border-radius: 14px;
+  padding: 15px;
+  margin-top: 9px;
+  min-height: 48px;
+}
+select:focus-visible {
+  outline: 2px solid #aba1ed;
+  outline-offset: 3px;
+}
+select option {
+  background: #101728;
+}
+.gender-fields {
+  margin-block: 22px;
+}
+.gender-fields small {
+  display: block;
+  font-size: 12px;
+  color: #9ba9c5;
+  font-weight: 400;
+  margin-top: 9px;
+  line-height: 1.5;
+}
+.preferences-dialog .filter-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+}
+.preferences-dialog .filter-panel > label:first-child,
+.preferences-dialog .filter-panel > .primary,
+.preference-hint {
+  grid-column: 1 / -1;
+}
+.preferences-dialog .filter-panel input {
+  max-width: none;
+}
+.preference-hint {
+  font-size: 12px;
+  color: #98a8c6;
+  margin: 0;
+  line-height: 1.6;
+}
+.matching-setup {
+  max-width: 1008px;
+  margin-inline: auto;
+}
+.matching-topics {
+  border: 1px solid #a7add023;
+  background: #161e2c;
+  border-radius: 24px;
+  padding: clamp(20px, 3vw, 32px);
+  margin-bottom: 20px;
+}
+.matching-topics h2 {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 2.6vw, 30px);
+}
+.matching-topics p {
+  color: #aebbd3;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 24px;
+  max-width: 670px;
+}
+.matching-topics .interest-picker {
+  margin: 0;
+  gap: 10px;
+}
+.matching-topics .interest-picker button {
+  padding: 12px 16px;
+}
+.matching-topics .interest-picker button[aria-pressed="true"] {
+  background: #8470cc40;
+  border-color: #a88ed2;
+}
+
+.matching-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.matching-topics .quiz-row {
+  margin-top: 22px;
+}
+.app.is-discover .deck-column {
+  grid-template-rows: minmax(0, 1fr) auto;
+}

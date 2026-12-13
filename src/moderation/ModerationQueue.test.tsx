@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ModerationQueue } from "./ModerationQueue";
 import { api, fetchPhoto } from "../shared/api";
@@ -36,7 +36,13 @@ it.each([true, false])(
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce([]);
     render(<ModerationQueue onClose={vi.fn()} />);
-    await screen.findByAltText("Фото 2");
+    const last = await screen.findByAltText("Фото 2");
+    fireEvent.load(screen.getByAltText("Фото 1"));
+    expect(
+      (screen.getByRole("button", { name: "Подтвердить" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    fireEvent.load(last);
     expect(fetchPhoto).toHaveBeenCalledWith(
       "/moderation/5/photos/9?revision=v1",
     );

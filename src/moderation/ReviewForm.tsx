@@ -17,6 +17,7 @@ export function ReviewForm({
   onDone: (message: string) => void;
 }) {
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [loaded, setLoaded] = useState(0);
   const [urls, setUrls] = useState<string[]>([]);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -67,6 +68,7 @@ export function ReviewForm({
       setBusy(false);
     }
   }
+  const ready = urls.length > 0 && loaded === item.photoIds.length;
   const fields = item.properties;
   return (
     <section className="review-form">
@@ -86,11 +88,20 @@ export function ReviewForm({
             onClick={() => setExpanded(expanded === i ? null : i)}
             title={expanded === i ? "Уменьшить" : "Увеличить фото"}
           >
-            <img src={url} alt={"Фото " + (i + 1)} />
+            <img
+              src={url}
+              alt={"Фото " + (i + 1)}
+              onLoad={() => setLoaded((n) => n + 1)}
+              onError={() =>
+                setError(
+                  "Фото не открылось. Обнови очередь и попробуй ещё раз.",
+                )
+              }
+            />
           </button>
         ))}
       </div>
-      {!urls.length && !error && <p role="status">Загружаем фото…</p>}
+      {!ready && !error && <p role="status">Загружаем фото…</p>}
       <label>
         Причина возврата
         <input
@@ -108,14 +119,14 @@ export function ReviewForm({
       <div className="quiz-row">
         <button
           className="outline"
-          disabled={busy || !reason.trim() || !urls.length}
+          disabled={busy || !reason.trim() || !ready}
           onClick={() => decide(false)}
         >
           Вернуть на доработку
         </button>
         <button
           className="primary"
-          disabled={busy || !urls.length}
+          disabled={busy || !ready}
           onClick={() => decide(true)}
         >
           <Check size={17} />

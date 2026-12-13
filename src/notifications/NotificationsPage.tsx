@@ -42,7 +42,7 @@ export function NotificationsPage({
             <span>
               <strong>Тест «{reminder.title}»</strong>
               <small>
-                Четыре вопроса с вариантами. Пройти можно в любое время.
+                Десять вопросов с вариантами. Пройти можно в любое время.
               </small>
             </span>
             <ArrowRight size={18} />

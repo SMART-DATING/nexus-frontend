@@ -85,6 +85,8 @@ export function AuthPage({
       sessionStorage.setItem("nexus-token", r.accessToken);
 
       if (!readRoute().matchId) history.replaceState(null, "", "/");
+      if (register)
+        sessionStorage.setItem("nexus-just-registered", String(r.user.id));
       onLogin(r.user);
     } catch (e) {
       report(e);

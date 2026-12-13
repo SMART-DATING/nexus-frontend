@@ -19,6 +19,7 @@ import { ModerationQueue } from "../moderation/ModerationQueue";
 import { useInbox } from "./useInbox";
 import { useFeedback } from "./useFeedback";
 import { useNavigation } from "./useNavigation";
+import { QuizInvitation } from "../matching/QuizInvitation";
 import { useQuizReminder } from "../matching/useQuizReminder";
 
 export function Workspace({
@@ -39,7 +40,7 @@ export function Workspace({
   const inbox = useInbox(nav, feedback);
   const { matches, notices } = inbox;
   const reminder = useQuizReminder(user);
-  const [moderating, setModerating] = useState(false);
+  const [moderating, setModerating] = useState(!!user.moderator);
   const [interests, setInterests] = useState<string[]>([]);
   const complete = user.profile.properties.length === 4;
   const signOut = () => void logout().catch(report);
@@ -83,10 +84,22 @@ export function Workspace({
     }, 15000);
     return () => clearInterval(timer);
   }, [user.profile.reviewStatus, user.profile.photoCount]);
-  if (!complete && onboardingDismissed !== user.id)
+  const [deckVersion, setDeckVersion] = useState(0);
+  const invitation = (
+    <QuizInvitation
+      inline={!complete && onboardingDismissed !== user.id}
+      reminder={reminder}
+      onSaved={async () => {
+        await refresh();
+        setDeckVersion((v) => v + 1);
+      }}
+    />
+  );
+  if (!complete && !user.moderator && onboardingDismissed !== user.id)
     return (
       <>
         <Onboarding
+          invitation={invitation}
           key={user.id}
           user={user}
           interests={interests}
@@ -157,6 +170,9 @@ export function Workspace({
         onPrivacy={() => setPrivacyOpen(true)}
         onLogout={signOut}
       />
+      {tab !== "notifications" &&
+        !(tab === "profile" && profileSection === 2) &&
+        invitation}
       {moderating && user.moderator && (
         <ModerationQueue onClose={() => setModerating(false)} />
       )}
@@ -193,6 +209,7 @@ export function Workspace({
 
         {tab === "discover" && (
           <DiscoveryPage
+            key={deckVersion}
             user={user}
             navigate={navigate}
             refresh={refresh}

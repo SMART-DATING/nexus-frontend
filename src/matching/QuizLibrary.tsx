@@ -9,7 +9,13 @@ import {
 import { api } from "../shared/api";
 import { QuizPlayer, type QuizResult } from "./QuizPlayer";
 
-export function QuizLibrary({ onSaved }: { onSaved: () => Promise<unknown> }) {
+export function QuizLibrary({
+  onSaved,
+  startId,
+}: {
+  onSaved: () => Promise<unknown>;
+  startId?: string;
+}) {
   const [items, setItems] = useState<QuizResult[]>([]);
   const [active, setActive] = useState<QuizResult | null>(null);
   const [error, setError] = useState("");
@@ -20,7 +26,12 @@ export function QuizLibrary({ onSaved }: { onSaved: () => Promise<unknown> }) {
     setError("");
     api<QuizResult[]>("/quizzes/me")
       .then((data) => {
-        if (alive) setItems(data);
+        if (!alive) return;
+        setItems(data);
+        if (startId)
+          setActive(
+            data.find((r) => r.quiz.id === startId && !r.completedAt) ?? null,
+          );
       })
       .catch((e) => {
         if (alive) setError(e.message);
@@ -28,7 +39,7 @@ export function QuizLibrary({ onSaved }: { onSaved: () => Promise<unknown> }) {
     return () => {
       alive = false;
     };
-  }, [attempt]);
+  }, [attempt, startId]);
   if (error)
     return (
       <p role="alert" className="error">
@@ -99,7 +110,7 @@ export function QuizLibrary({ onSaved }: { onSaved: () => Promise<unknown> }) {
                     <Check size={15} /> Готово
                   </small>
                 ) : (
-                  <small>{quiz.questions.length} вопроса</small>
+                  <small>{quiz.questions.length} вопросов</small>
                 )}
               </span>
               <strong>{quiz.title}</strong>

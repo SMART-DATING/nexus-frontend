@@ -87,3 +87,17 @@ it("allows selecting interests independently of quizzes", async () => {
     interests: ["Музыка"],
   });
 });
+
+it("opens the first missing question after the catalogue expands", async () => {
+  vi.mocked(api)
+    .mockResolvedValueOnce([{ ...entry, answers: { first: 1 } }])
+    .mockResolvedValue(undefined);
+  mount();
+  await click(/Начать/);
+  expect(await screen.findByText("Когда?")).toBeTruthy();
+  await click("Сейчас");
+  await click("Сохранить ответы");
+  expect(api).toHaveBeenLastCalledWith("/quizzes/me/social", "PUT", {
+    answers: { first: 1, second: 0 },
+  });
+});

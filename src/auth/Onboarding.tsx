@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, type ReactNode } from "react";
 import { ArrowRight, ArrowLeft, Check, Sparkles } from "lucide-react";
 import {
   api,
@@ -17,7 +17,9 @@ export function Onboarding({
   interests,
   onDone,
   onLater,
+  invitation,
 }: {
+  invitation?: ReactNode;
   user: User;
   interests: string[];
   onDone: () => Promise<unknown>;
@@ -105,6 +107,7 @@ export function Onboarding({
             </span>
           ))}
         </div>
+        {invitation}
         {step === 0 ? (
           <section className="onboarding-intro">
             <WaveGuide compact>

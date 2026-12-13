@@ -22,7 +22,12 @@ export function QuizPlayer({
   onSaved: (result: QuizResult) => Promise<void>;
 }) {
   const { quiz } = result;
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() =>
+    Math.max(
+      0,
+      quiz.questions.findIndex((q) => result.answers[q.id] === undefined),
+    ),
+  );
   const [answers, setAnswers] = useState(result.answers);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

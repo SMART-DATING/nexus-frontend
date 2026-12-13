@@ -43,7 +43,16 @@ export function ProfileCard({
         {percentage !== null && (
           <span className="mobile-score" title={scoreHint}>
             <Sparkles size={14} />
-            {percentage}%<small>совпадения</small>
+            {percentage}%
+            <small>
+              {p.comparedCount ? (
+                <>
+                  {p.agreedCount} из {p.comparedCount}
+                </>
+              ) : (
+                "совпадения"
+              )}
+            </small>
           </span>
         )}
       </div>
@@ -60,6 +69,12 @@ export function ProfileCard({
           <span className="story-label" title={scoreHint}>
             <Sparkles size={16} />
             {percentage}% совпадения
+            {p.comparedCount ? (
+              <>
+                {" "}
+                · {p.agreedCount} из {p.comparedCount}
+              </>
+            ) : null}
           </span>
         )}
         {p.verified && <Verified />}

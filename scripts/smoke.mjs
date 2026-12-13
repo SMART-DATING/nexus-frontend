@@ -79,7 +79,11 @@ for (const account of [a, b]) {
     "/quizzes/me/leisure",
     "PUT",
     {
-      answers: { evening: 0, learn: 1, trip: 0, share: account === a ? 2 : 1 },
+      answers: Object.fromEntries(
+        tests
+          .find((t) => t.quiz.id === "leisure")
+          .quiz.questions.map((q, i) => [q.id, account === a || i < 8 ? 0 : 1]),
+      ),
     },
     account.accessToken,
   );
@@ -213,7 +217,9 @@ const recommendations = await request(
 );
 const suggested = recommendations.items.find((x) => x.userId === b.user.id);
 assert.equal(suggested.verified, true);
-assert.equal(suggested.compatibilityScore, 0.75);
+assert.equal(suggested.compatibilityScore, 0.8);
+assert.equal(suggested.agreedCount, 8);
+assert.equal(suggested.comparedCount, 10);
 const publicProfile = await request(
   `/profiles/${b.user.id}`,
   "GET",

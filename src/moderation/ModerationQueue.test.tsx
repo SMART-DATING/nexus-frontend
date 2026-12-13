@@ -67,3 +67,45 @@ it.each([true, false])(
     expect(revoke).toHaveBeenCalledTimes(2);
   },
 );
+
+it("switches between profiles with the same legacy revision without carrying over the moderator's note", async () => {
+  vi.stubGlobal("URL", {
+    createObjectURL: vi
+      .fn()
+      .mockReturnValueOnce("blob:a")
+      .mockReturnValueOnce("blob:b"),
+    revokeObjectURL: vi.fn(),
+  });
+  vi.mocked(fetchPhoto).mockResolvedValue(new Blob(["photo"]));
+  vi.mocked(api)
+    .mockResolvedValueOnce(
+      ["Ира", "Ян"].map((display_name, i) => ({
+        userId: i + 1,
+        revision: "legacy",
+        properties: { display_name },
+        interests: [],
+        photoIds: [i + 8],
+      })),
+    )
+    .mockResolvedValueOnce(undefined)
+    .mockResolvedValueOnce([]);
+  render(<ModerationQueue onClose={vi.fn()} />);
+  await screen.findByAltText("Фото 1");
+  await userEvent.type(
+    screen.getByLabelText("Причина возврата"),
+    "Другой кадр",
+  );
+  await userEvent.click(screen.getByRole("button", { name: /Ян/ }));
+  expect(
+    (screen.getByLabelText("Причина возврата") as HTMLInputElement).value,
+  ).toBe("");
+  const photo = await screen.findByAltText("Фото 1");
+  expect(photo.getAttribute("src")).toBe("blob:b");
+  fireEvent.load(photo);
+  await userEvent.click(screen.getByRole("button", { name: "Подтвердить" }));
+  expect(api).toHaveBeenCalledWith("/moderation/2", "POST", {
+    revision: "legacy",
+    approve: true,
+    reason: null,
+  });
+});
